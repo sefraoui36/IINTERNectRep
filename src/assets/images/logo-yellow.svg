@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 80" fill="none">
+  <!-- Symbole abstrait connexion/réseau -->
+  <g transform="translate(10, 10)">
+    <!-- Cercle gauche -->
+    <circle cx="15" cy="30" r="12" stroke="#FFC107" stroke-width="3" fill="none"/>
+    <!-- Cercle droit -->
+    <circle cx="55" cy="30" r="8" stroke="#FFC107" stroke-width="3" fill="none"/>
+    <!-- Points de connexion -->
+    <circle cx="28" cy="30" r="2.5" fill="#FFC107"/>
+    <circle cx="36" cy="30" r="2.5" fill="#FFC107"/>
+    <circle cx="44" cy="30" r="2.5" fill="#FFC107"/>
+    <!-- Ligne connexion -->
+    <line x1="27" y1="30" x2="47" y2="30" stroke="#FFC107" stroke-width="2"/>
+    <!-- Flèche montante -->
+    <path d="M 55 22 L 55 8 L 70 8 L 55 8 L 65 18" stroke="#FFC107" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <polygon points="62,15 68,21 72,13" fill="#FFC107"/>
+  </g>
+  
+  <!-- Texte INTERNect -->
+  <text x="95" y="52" font-family="Poppins, sans-serif" font-size="42" font-weight="700" fill="#FFC107" letter-spacing="-1">
+    INTER
+  </text>
+  <text x="212" y="52" font-family="Poppins, sans-serif" font-size="42" font-weight="400" fill="#FFC107" letter-spacing="-1">
+    Nect
+  </text>
+</svg>
