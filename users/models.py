@@ -5,7 +5,7 @@ class User(AbstractUser):
     USER_TYPE_CHOICES = (
         ('etudiant', 'Étudiant'),
         ('entreprise', 'Entreprise'),
-        ('Université', 'Université'),
+        ('universite', 'Université'),  # ← MODIFIÉ : 'Université' → 'universite'
         ('association', 'Association'),
         ('admin', 'Administrateur'),
     )
@@ -17,34 +17,45 @@ class User(AbstractUser):
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
     
-    # ===== NOUVEAUX CHAMPS POUR PERSONNALISATION =====
-    niveau_etudes = models.CharField(max_length=50, blank=True, null=True)  # Bac, Bac+2, Bac+3, Bac+5
-    filiere = models.CharField(max_length=100, blank=True, null=True)       # Informatique, Marketing, etc.
-    situation = models.CharField(max_length=50, blank=True, null=True)      # student, bachelor, intern, etc.
-    experience = models.CharField(max_length=50, blank=True, null=True)     # 0, less2, 2-5, 5-10, plus10
-    interets = models.TextField(blank=True, null=True)                      # Stocker les intérêts (séparés par des virgules)
-    ville = models.CharField(max_length=100, blank=True, null=True)         # Ville de l'étudiant
-      # ===== POUR TOUS LES PROFILS (commun) =====
-    cv_completion = models.IntegerField(default=0)           # 0-100% (CV complété)
-    lettre_motivation = models.IntegerField(default=0)       # 0-100% (Lettre complétée)
+    # ===== CHAMPS POUR ÉTUDIANT =====
+    niveau_etudes = models.CharField(max_length=50, blank=True, null=True)
+    filiere = models.CharField(max_length=100, blank=True, null=True)
+    situation = models.CharField(max_length=50, blank=True, null=True)
+    experience = models.CharField(max_length=50, blank=True, null=True)
+    interets = models.TextField(blank=True, null=True)
+    ville = models.CharField(max_length=100, blank=True, null=True)
     
-    # ===== POUR ÉTUDIANT (candidature université) =====
-    releves_notes = models.IntegerField(default=0)           # 0-100% (Relevés ajoutés)
-    diplomes_count = models.IntegerField(default=0)          # Nombre de diplômes
-    langues_count = models.IntegerField(default=0)           # Nombre de langues
-    activites_count = models.IntegerField(default=0)         # Activités extrascolaires
+    # ===== CHAMPS POUR TOUS LES PROFILS =====
+    cv_completion = models.IntegerField(default=0)
+    lettre_motivation = models.IntegerField(default=0)
+    
+    # ===== CHAMPS POUR ÉTUDIANT =====
+    releves_notes = models.IntegerField(default=0)
+    diplomes_count = models.IntegerField(default=0)
+    langues_count = models.IntegerField(default=0)
+    activites_count = models.IntegerField(default=0)
     
     # ===== POUR ÉTUDIANT & STAGIAIRE =====
-    disponibilites = models.TextField(blank=True, null=True) # Horaires disponibles
+    disponibilites = models.TextField(blank=True, null=True)
     
     # ===== POUR STAGIAIRE =====
-    experiences_count = models.IntegerField(default=0)       # Nombre d'expériences
+    experiences_count = models.IntegerField(default=0)
     
     # ===== POUR DIPLÔMÉ =====
-    recommandations_count = models.IntegerField(default=0)   # Recommandations reçues
+    recommandations_count = models.IntegerField(default=0)
     
-    # ===== POUR BACHELIER (candidature université) =====
-    bac_note = models.FloatField(default=0, null=True, blank=True)  # Note au bac
+    # ===== POUR BACHELIER =====
+    bac_note = models.FloatField(default=0, null=True, blank=True)
+    
+    # ===== NOUVEAUX CHAMPS POUR UNIVERSITÉ =====
+    nom_etablissement = models.CharField(max_length=200, blank=True, null=True)
+    site_web = models.URLField(blank=True, null=True)
+    adresse = models.TextField(blank=True, null=True)
+    description_etablissement = models.TextField(blank=True, null=True)
+    nombre_etudiants = models.CharField(max_length=50, blank=True, null=True)
+    annee_creation = models.CharField(max_length=20, blank=True, null=True)
+    filieres_proposees = models.TextField(blank=True, null=True)  # Stocker les filières séparées par des virgules
+    logo = models.ImageField(upload_to='logos/', blank=True, null=True)
     
     def __str__(self):
         return self.username

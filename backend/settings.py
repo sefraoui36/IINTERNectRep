@@ -29,6 +29,7 @@ INSTALLED_APPS = [
     'api',
     'dashboard',
     'notifications',
+    'inscriptions',
 ]
 
 # CORRECTION: L'ordre du middleware est important
