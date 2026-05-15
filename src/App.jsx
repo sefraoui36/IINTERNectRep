@@ -13,11 +13,21 @@ import EtudiantMesCandidatures from './pages/dashboard/etudiant/EtudiantMesCandi
 import EtudiantProfil from './pages/dashboard/etudiant/EtudiantProfil';
 import EtudiantNotifications from './pages/dashboard/etudiant/EtudiantNotifications';
 import EtudiantParametres from './pages/dashboard/etudiant/EtudiantParametres';
+import EtudiantUniversites from './pages/dashboard/etudiant/EtudiantUniversites';
 import EntreprisePublic from './pages/public/EntreprisePublic';
 import UniversitePublic from './pages/public/UniversitePublic';
 import EcolePublic from './pages/public/EcolePublic';
 import AssociationPublic from './pages/public/AssociationPublic';
-import EtudiantUniversites from './pages/dashboard/etudiant/EtudiantUniversites';
+
+// ========== IMPORTS DASHBOARD UNIVERSITÉ ==========
+import UniversiteDashboard from './pages/dashboard/universite/UniversiteDashboard';
+import UniversiteOffres from './pages/dashboard/universite/UniversiteOffres';
+import UniversiteEvenements from './pages/dashboard/universite/UniversiteEvenements';
+import UniversiteInscriptions from './pages/dashboard/universite/UniversiteInscriptions';
+import UniversiteCandidatures from './pages/dashboard/universite/UniversiteCandidatures';
+import UniversiteProfil from './pages/dashboard/universite/UniversiteProfil';
+import UniversiteNotifications from './pages/dashboard/universite/UniversiteNotifications';
+import UniversiteParametres from './pages/dashboard/universite/UniversiteParametres';
 
 // Composant pour routes protégées
 const PrivateRoute = ({ children }) => {
@@ -43,7 +53,7 @@ function App() {
         <Route path="/register" element={<Register />} /> 
         <Route path="/register/profil" element={<RegisterProfil />} />
         
-        {/* Routes dashboard étudiant protégées */}
+        {/* ========== ROUTES DASHBOARD ÉTUDIANT ========== */}
         <Route path="/dashboard/etudiant" element={
           <PrivateRoute>
             <EtudiantDashboard />
@@ -59,11 +69,11 @@ function App() {
             <EtudiantEvenements />
           </PrivateRoute>
         } />
-              <Route path="/dashboard/etudiant/universites" element={
-        <PrivateRoute>
-          <EtudiantUniversites />
-        </PrivateRoute>
-      } />
+        <Route path="/dashboard/etudiant/universites" element={
+          <PrivateRoute>
+            <EtudiantUniversites />
+          </PrivateRoute>
+        } />
         <Route path="/dashboard/etudiant/candidatures" element={
           <PrivateRoute>
             <EtudiantMesCandidatures />
@@ -82,6 +92,48 @@ function App() {
         <Route path="/dashboard/etudiant/parametres" element={
           <PrivateRoute>
             <EtudiantParametres />
+          </PrivateRoute>
+        } />
+        
+        {/* ========== ROUTES DASHBOARD UNIVERSITÉ ========== */}
+        <Route path="/dashboard/universite" element={
+          <PrivateRoute>
+            <UniversiteDashboard />
+          </PrivateRoute>
+        } />
+        <Route path="/dashboard/universite/offres" element={
+          <PrivateRoute>
+            <UniversiteOffres />
+          </PrivateRoute>
+        } />
+        <Route path="/dashboard/universite/evenements" element={
+          <PrivateRoute>
+            <UniversiteEvenements />
+          </PrivateRoute>
+        } />
+        <Route path="/dashboard/universite/inscriptions" element={
+          <PrivateRoute>
+            <UniversiteInscriptions />
+          </PrivateRoute>
+        } />
+        <Route path="/dashboard/universite/candidatures" element={
+          <PrivateRoute>
+            <UniversiteCandidatures />
+          </PrivateRoute>
+        } />
+        <Route path="/dashboard/universite/profil" element={
+          <PrivateRoute>
+            <UniversiteProfil />
+          </PrivateRoute>
+        } />
+        <Route path="/dashboard/universite/notifications" element={
+          <PrivateRoute>
+            <UniversiteNotifications />
+          </PrivateRoute>
+        } />
+        <Route path="/dashboard/universite/parametres" element={
+          <PrivateRoute>
+            <UniversiteParametres />
           </PrivateRoute>
         } />
         

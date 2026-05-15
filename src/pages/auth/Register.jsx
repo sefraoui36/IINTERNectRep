@@ -498,30 +498,34 @@ function Register() {
   };
 
   const handleSubmit = async (e) => {
-    e.preventDefault();
-    const newErrors = validate();
-    if (Object.keys(newErrors).length > 0) { setErrors(newErrors); return; }
-    setLoading(true);
-    try {
-      const result = await register({
-        username: formData.email,
-        email: formData.email,
-        password: formData.password,
-        first_name: formData.prenom,
-        last_name: formData.nom,
-        user_type: formData.role,
-      });
-      if (formData.role === 'etudiant') {
-        navigate('/register/profil', { state: { userData: formData, apiData: result } });
-      } else {
-        navigate('/dashboard');
-      }
-    } catch (err) {
-      setErrors({ submit: err.response?.data?.error || "Erreur lors de l'inscription" });
-    } finally {
-      setLoading(false);
+  e.preventDefault();
+  const newErrors = validate();
+  if (Object.keys(newErrors).length > 0) { setErrors(newErrors); return; }
+  setLoading(true);
+  try {
+    const result = await register({
+      username: formData.email,
+      email: formData.email,
+      password: formData.password,
+      first_name: formData.prenom,
+      last_name: formData.nom,
+      user_type: formData.role,
+    });
+    
+    // Redirection selon le type d'utilisateur
+    if (formData.role === 'etudiant') {
+      navigate('/register/profil', { state: { userData: formData, apiData: result } });
+    } else if (formData.role === 'universite') {
+      navigate('/dashboard/universite');  // ← REDIRECTION VERS DASHBOARD UNIVERSITÉ
+    } else {
+      navigate('/dashboard');
     }
-  };
+  } catch (err) {
+    setErrors({ submit: err.response?.data?.error || "Erreur lors de l'inscription" });
+  } finally {
+    setLoading(false);
+  }
+};
 
   const filledFields = [formData.nom, formData.prenom, formData.email, formData.password].filter(Boolean).length;
   const step = filledFields < 4 ? 0 : 1;

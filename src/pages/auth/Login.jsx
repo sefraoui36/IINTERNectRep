@@ -413,24 +413,25 @@ function Login() {
   };
 
   const handleSubmit = async (e) => {
-    e.preventDefault();
-    setLoading(true);
-    setError('');
-    try {
-      const result = await login({ username: email, password });
-      switch (result.user.user_type) {
-        case 'entreprise':  navigate('/dashboard/entreprise'); break;
-        case 'ecole':       navigate('/dashboard/ecole'); break;
-        case 'association': navigate('/dashboard/association'); break;
-        default:            navigate('/dashboard/etudiant');
-      }
-    } catch (err) {
-      setError(err.response?.data?.error || 'Email ou mot de passe incorrect');
-      triggerShake();
-    } finally {
-      setLoading(false);
+  e.preventDefault();
+  setLoading(true);
+  setError('');
+  try {
+    const result = await login({ username: email, password });
+    switch (result.user.user_type) {
+      case 'entreprise':  navigate('/dashboard/entreprise'); break;
+      case 'ecole':       navigate('/dashboard/ecole'); break;
+      case 'association': navigate('/dashboard/association'); break;
+      case 'universite':  navigate('/dashboard/universite'); break;  // ← AJOUTE CETTE LIGNE
+      default:            navigate('/dashboard/etudiant');
     }
-  };
+  } catch (err) {
+    setError(err.response?.data?.error || 'Email ou mot de passe incorrect');
+    triggerShake();
+  } finally {
+    setLoading(false);
+  }
+};
 
   return (
     <Page>
