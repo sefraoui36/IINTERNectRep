@@ -5,7 +5,7 @@ import {
   ArrowRight, MapPin, Building, School, BookOpen, Heart,
   Rocket, Award, Star, TrendingUp
 } from 'lucide-react';
-import { Button } from '../../components/UI/Button';
+import Button from '../../components/UI/Button';
 import { GlassCard } from '../../components/UI/Card';
  
 const Container = styled.div`

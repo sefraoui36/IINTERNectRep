@@ -695,7 +695,9 @@ function EtudiantUniversites() {
       setLoading(false);
     }
   };
-
+const handleViewUniversity = (uniId) => {
+  navigate(`/universite/${uniId}`);
+};
   const handleFollow = async (uniId) => {
     try {
       await API.post(`/universites/${uniId}/follow/`);
@@ -804,8 +806,11 @@ function EtudiantUniversites() {
 
         <UniversitiesGrid>
           {universities.map((uni, idx) => (
-            <UniversityCard key={uni.id} $delay={`${0.1 + idx * 0.05}s`}>
-              <UniversityLogo>
+<UniversityCard 
+  key={uni.id} 
+  $delay={`${0.1 + idx * 0.05}s`}
+  onClick={() => handleViewUniversity(uni.id)}
+>              <UniversityLogo>
                 <GradIcon size={32} color="#fff" />
               </UniversityLogo>
               <UniversityName>{uni.nom}</UniversityName>

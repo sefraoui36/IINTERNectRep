@@ -1,10 +1,11 @@
+// src/pages/dashboard/universite/UniversiteDashboard.jsx
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import styled, { keyframes } from 'styled-components';
 import { 
   LayoutDashboard, Briefcase, Calendar, FileText, User, TrendingUp, 
   Sparkles, Bell, Search, ArrowUpRight, Users, Eye, Award,
-  ChevronRight, Zap, Settings, GraduationCap, MapPin, Clock
+  ChevronRight, Zap, Settings, GraduationCap, MapPin, Clock, BarChart3, Activity
 } from 'lucide-react';
 import { SidebarUniversite } from '../../../components/Layout/SidebarUniversite.jsx';
 import { GlassCard } from '../../../components/UI/Card.jsx';
@@ -340,6 +341,84 @@ const KPITrend = styled.div`
   font-weight: 500;
 `;
 
+// ─── Charts Section ───────────────────────────────────────────
+const ChartsGrid = styled.div`
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px;
+  margin-bottom: 32px;
+`;
+
+const ChartCard = styled(GlassCard)`
+  padding: 24px;
+`;
+
+const ChartHeader = styled.div`
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+  
+  h3 {
+    font-size: 16px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: ${p => p.theme.text.primary};
+  }
+`;
+
+const BarChart = styled.div`
+  display: flex;
+  align-items: flex-end;
+  gap: 16px;
+  height: 200px;
+`;
+
+const Bar = styled.div`
+  flex: 1;
+  background: linear-gradient(180deg, #9B59E6, #7B3FCA);
+  border-radius: 8px 8px 0 0;
+  height: ${p => p.$height}%;
+  transition: height 0.5s ease;
+  position: relative;
+  cursor: pointer;
+  
+  &:hover {
+    background: linear-gradient(180deg, #FBB724, #F59E0B);
+    
+    .tooltip {
+      opacity: 1;
+      transform: translateY(-20px);
+    }
+  }
+  
+  .tooltip {
+    position: absolute;
+    bottom: 100%;
+    left: 50%;
+    transform: translateX(-50%) translateY(-10px);
+    background: ${p => p.theme.surface};
+    border: 1px solid ${p => p.theme.border};
+    border-radius: 8px;
+    padding: 4px 8px;
+    font-size: 11px;
+    white-space: nowrap;
+    opacity: 0;
+    transition: all 0.3s;
+    pointer-events: none;
+    color: ${p => p.theme.text.primary};
+  }
+`;
+
+const BarLabel = styled.div`
+  text-align: center;
+  font-size: 11px;
+  color: ${p => p.theme.text.secondary};
+  margin-top: 8px;
+`;
+
 // ─── Section ──────────────────────────────────────────────────
 const Section = styled.section`
   margin-bottom: 36px;
@@ -432,6 +511,14 @@ function UniversiteDashboard() {
   });
   const [recentActivity, setRecentActivity] = useState([]);
   const [popularJobs, setPopularJobs] = useState([]);
+  const [monthlyData, setMonthlyData] = useState([
+    { month: 'Jan', offres: 4, candidatures: 12 },
+    { month: 'Fév', offres: 6, candidatures: 18 },
+    { month: 'Mar', offres: 8, candidatures: 24 },
+    { month: 'Avr', offres: 12, candidatures: 35 },
+    { month: 'Mai', offres: 15, candidatures: 42 },
+    { month: 'Juin', offres: 18, candidatures: 56 }
+  ]);
 
   const user = { 
     name: authUser?.nom_etablissement || authUser?.username || 'Université Hassan II', 
@@ -472,6 +559,9 @@ function UniversiteDashboard() {
       setLoading(false);
     }
   };
+
+  const maxOffres = Math.max(...monthlyData.map(d => d.offres));
+  const maxCandidatures = Math.max(...monthlyData.map(d => d.candidatures));
 
   if (loading) {
     return (
@@ -517,9 +607,9 @@ function UniversiteDashboard() {
             <p>Votre plateforme de gestion des opportunités pour vos étudiants.</p>
           </HeroText>
           <HeroActions>
-            <PrimaryBtn onClick={() => navigate('/dashboard/universite/offres')}>
+            <PrimaryBtn onClick={() => navigate('/dashboard/universite/profil')}>
               <Zap size={15} />
-              Publier une offre
+              Modifier le profil
             </PrimaryBtn>
           </HeroActions>
         </HeroCard>
@@ -540,6 +630,47 @@ function UniversiteDashboard() {
             </KPIItem>
           ))}
         </KPIGrid>
+
+        {/* Charts */}
+        <ChartsGrid>
+          <ChartCard>
+            <ChartHeader>
+              <h3><BarChart3 size={16} /> Évolution des offres</h3>
+            </ChartHeader>
+            <BarChart>
+              {monthlyData.map((data, idx) => {
+                const height = (data.offres / maxOffres) * 100;
+                return (
+                  <div key={idx} style={{ flex: 1, textAlign: 'center' }}>
+                    <Bar $height={height}>
+                      <div className="tooltip">{data.offres}</div>
+                    </Bar>
+                    <BarLabel>{data.month}</BarLabel>
+                  </div>
+                );
+              })}
+            </BarChart>
+          </ChartCard>
+
+          <ChartCard>
+            <ChartHeader>
+              <h3><Activity size={16} /> Évolution des candidatures</h3>
+            </ChartHeader>
+            <BarChart>
+              {monthlyData.map((data, idx) => {
+                const height = (data.candidatures / maxCandidatures) * 100;
+                return (
+                  <div key={idx} style={{ flex: 1, textAlign: 'center' }}>
+                    <Bar $height={height}>
+                      <div className="tooltip">{data.candidatures}</div>
+                    </Bar>
+                    <BarLabel>{data.month}</BarLabel>
+                  </div>
+                );
+              })}
+            </BarChart>
+          </ChartCard>
+        </ChartsGrid>
 
         {/* Two Column Layout */}
         <CardsGrid>

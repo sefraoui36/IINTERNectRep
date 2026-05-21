@@ -592,45 +592,48 @@ function UniversiteEvenements() {
   }, []);
 
   const fetchEvents = async () => {
-    try {
-      setLoading(true);
-      const response = await API.get('/universite/evenements/');
-      setEvents(response.data);
-    } catch (error) {
-      console.error('Erreur chargement événements:', error);
-    } finally {
-      setLoading(false);
-    }
-  };
+  try {
+    setLoading(true);
+    // L'URL correcte est '/users/universite/evenements/'
+    const response = await API.get('/users/universite/evenements/');
+    setEvents(response.data);
+  } catch (error) {
+    console.error('Erreur chargement événements:', error);
+  } finally {
+    setLoading(false);
+  }
+};
 
-  const handleSubmit = async () => {
-    setSubmitting(true);
+const handleSubmit = async () => {
+  setSubmitting(true);
+  try {
+    if (editingEvent) {
+      // PUT pour modifier
+      await API.put(`/users/universite/evenements/${editingEvent.id}/`, formData);
+    } else {
+      // POST pour créer
+      await API.post('/users/universite/evenements/', formData);
+    }
+    fetchEvents();
+    handleCloseModal();
+  } catch (error) {
+    console.error('Erreur sauvegarde:', error);
+    alert('Erreur lors de la sauvegarde');
+  } finally {
+    setSubmitting(false);
+  }
+};
+
+const handleDelete = async (id) => {
+  if (confirm('Supprimer cet événement ?')) {
     try {
-      if (editingEvent) {
-        await API.put(`/universite/evenements/${editingEvent.id}/`, formData);
-      } else {
-        await API.post('/universite/evenements/', formData);
-      }
+      await API.delete(`/users/universite/evenements/${id}/`);
       fetchEvents();
-      handleCloseModal();
     } catch (error) {
-      console.error('Erreur sauvegarde:', error);
-      alert('Erreur lors de la sauvegarde');
-    } finally {
-      setSubmitting(false);
+      console.error('Erreur suppression:', error);
     }
-  };
-
-  const handleDelete = async (id) => {
-    if (confirm('Supprimer cet événement ?')) {
-      try {
-        await API.delete(`/universite/evenements/${id}/`);
-        fetchEvents();
-      } catch (error) {
-        console.error('Erreur suppression:', error);
-      }
-    }
-  };
+  }
+};
 
   const handleEdit = (event) => {
     setEditingEvent(event);

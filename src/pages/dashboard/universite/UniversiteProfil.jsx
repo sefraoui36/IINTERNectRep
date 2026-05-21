@@ -6,8 +6,9 @@ import {
   LayoutDashboard, Briefcase, Calendar, FileText, User, TrendingUp, 
   Sparkles, Bell, Search, ArrowUpRight, Users, Eye, Award,
   ChevronRight, Zap, Settings, GraduationCap, MapPin, Clock,
-  Edit, Save, X, Camera, Mail, Phone, Globe, Building2, Plus, Trash2,  // ← Supprimé Facebook
-  CheckCircle, AlertCircle, BookOpen, Heart, Target
+  Edit, Save, X, Camera, Mail, Phone, Globe, Building2, Plus, Trash2,
+  CheckCircle, AlertCircle, BookOpen, Heart, Target, BarChart3, Activity,
+  Upload, Eye as EyeIcon ,Star
 } from 'lucide-react';
 import { SidebarUniversite } from '../../../components/Layout/SidebarUniversite.jsx';
 import { GlassCard } from '../../../components/UI/Card.jsx';
@@ -31,6 +32,11 @@ const pulse = keyframes`
 const float = keyframes`
   0%, 100% { transform: translateY(0px); }
   50% { transform: translateY(-6px); }
+`;
+
+const progressFill = (width) => keyframes`
+  from { width: 0; }
+  to { width: ${width}%; }
 `;
 
 // ─── Layout ───────────────────────────────────────────────────
@@ -188,11 +194,27 @@ const ProfileHeader = styled.div`
   display: flex;
   gap: 32px;
   flex-wrap: wrap;
+  position: relative;
+  overflow: hidden;
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, #9B59E6, #59A8E6);
+  }
 `;
 
 const AvatarSection = styled.div`
   position: relative;
   cursor: pointer;
+  
+  &:hover .overlay {
+    opacity: 1;
+  }
 `;
 
 const Avatar = styled.div`
@@ -206,18 +228,29 @@ const Avatar = styled.div`
   font-size: 48px;
   font-weight: 700;
   color: white;
+  position: relative;
+  overflow: hidden;
+  
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
 `;
 
-const CameraOverlay = styled.div`
+const AvatarOverlay = styled.div`
   position: absolute;
-  bottom: 0;
+  top: 0;
+  left: 0;
   right: 0;
-  background: #9B59E6;
-  border-radius: 50%;
-  padding: 8px;
+  bottom: 0;
+  background: rgba(0,0,0,0.6);
   display: flex;
   align-items: center;
   justify-content: center;
+  border-radius: 50%;
+  opacity: 0;
+  transition: opacity 0.3s;
   cursor: pointer;
 `;
 
@@ -243,14 +276,23 @@ const ProfileInfo = styled.div`
     margin-bottom: 16px;
   }
   
+  .location {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 14px;
+    color: ${p => p.theme.text.secondary};
+    margin-bottom: 16px;
+  }
+  
   .stats {
     display: flex;
-    gap: 24px;
+    gap: 32px;
     margin-top: 16px;
     
     .stat {
       .value {
-        font-size: 20px;
+        font-size: 24px;
         font-weight: 700;
         color: ${p => p.theme.text.primary};
       }
@@ -260,6 +302,159 @@ const ProfileInfo = styled.div`
       }
     }
   }
+`;
+
+// ─── Stats Cards ──────────────────────────────────────────────
+const StatsCardsGrid = styled.div`
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  margin-bottom: 24px;
+`;
+
+const StatsCard = styled.div`
+  background: ${p => p.theme.surface};
+  border: 1px solid ${p => p.theme.border};
+  border-radius: 16px;
+  padding: 20px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  transition: all 0.3s;
+  
+  &:hover {
+    transform: translateY(-2px);
+    border-color: #9B59E6;
+  }
+  
+  .icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    background: rgba(155,89,230,0.1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #9B59E6;
+  }
+  
+  .info {
+    flex: 1;
+    
+    .value {
+      font-size: 24px;
+      font-weight: 700;
+      color: ${p => p.theme.text.primary};
+    }
+    
+    .label {
+      font-size: 12px;
+      color: ${p => p.theme.text.secondary};
+    }
+    
+    .trend {
+      font-size: 11px;
+      color: #34D399;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      margin-top: 4px;
+    }
+  }
+`;
+
+// ─── Charts Section ───────────────────────────────────────────
+const ChartsGrid = styled.div`
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px;
+  margin-bottom: 24px;
+`;
+
+const ChartCard = styled(GlassCard)`
+  padding: 24px;
+`;
+
+const ChartHeader = styled.div`
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+  
+  h3 {
+    font-size: 16px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: ${p => p.theme.text.primary};
+  }
+  
+  select {
+    background: ${p => p.theme.surface};
+    border: 1px solid ${p => p.theme.border};
+    border-radius: 8px;
+    padding: 6px 12px;
+    font-size: 12px;
+    color: ${p => p.theme.text.primary};
+    cursor: pointer;
+  }
+`;
+
+const ChartContainer = styled.div`
+  height: 200px;
+  position: relative;
+`;
+
+const BarChart = styled.div`
+  display: flex;
+  align-items: flex-end;
+  gap: 16px;
+  height: 160px;
+  margin-top: 20px;
+`;
+
+const Bar = styled.div`
+  flex: 1;
+  background: linear-gradient(180deg, #9B59E6, #7B3FCA);
+  border-radius: 8px 8px 0 0;
+  height: ${p => p.$height}%;
+  transition: height 0.5s ease;
+  position: relative;
+  cursor: pointer;
+  
+  &:hover {
+    background: linear-gradient(180deg, #FBB724, #F59E0B);
+    
+    .tooltip {
+      opacity: 1;
+      transform: translateY(-20px);
+    }
+  }
+  
+  .tooltip {
+    position: absolute;
+    bottom: 100%;
+    left: 50%;
+    transform: translateX(-50%) translateY(-10px);
+    background: ${p => p.theme.surface};
+    border: 1px solid ${p => p.theme.border};
+    border-radius: 8px;
+    padding: 4px 8px;
+    font-size: 11px;
+    white-space: nowrap;
+    opacity: 0;
+    transition: all 0.3s;
+    pointer-events: none;
+    color: ${p => p.theme.text.primary};
+  }
+`;
+
+const BarLabel = styled.div`
+  text-align: center;
+  font-size: 11px;
+  color: ${p => p.theme.text.secondary};
+  margin-top: 8px;
 `;
 
 // ─── Section Container ────────────────────────────────────────
@@ -303,96 +498,93 @@ const FullWidth = styled.div`
   }
 `;
 
-// ─── Projets ──────────────────────────────────────────────────
-const ProjectsGrid = styled.div`
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 20px;
-  margin-top: 16px;
+const StyledTextArea = styled.textarea`
+  width: 100%;
+  padding: 12px 16px;
+  background: ${p => p.theme.surface};
+  border: 1px solid ${p => p.theme.border};
+  border-radius: 12px;
+  color: ${p => p.theme.text.primary};
+  font-size: 14px;
+  outline: none;
+  transition: all 0.2s;
+  resize: vertical;
+  min-height: 100px;
+
+  &:focus {
+    border-color: #9B59E6;
+  }
 `;
 
-const ProjectCard = styled.div`
+// ─── Preview Card ─────────────────────────────────────────────
+const PreviewCard = styled.div`
   background: ${p => p.theme.background};
   border: 1px solid ${p => p.theme.border};
   border-radius: 16px;
   padding: 20px;
-  transition: all 0.3s;
-  
-  &:hover {
-    border-color: #9B59E6;
-    transform: translateY(-2px);
-  }
+  margin-top: 20px;
   
   h4 {
-    font-size: 16px;
+    font-size: 14px;
     font-weight: 600;
-    margin-bottom: 8px;
-    color: ${p => p.theme.text.primary};
-  }
-  
-  p {
-    font-size: 13px;
-    color: ${p => p.theme.text.secondary};
-    margin-bottom: 12px;
-  }
-  
-  .status {
-    display: inline-flex;
+    display: flex;
     align-items: center;
-    gap: 4px;
-    font-size: 11px;
-    padding: 4px 10px;
-    border-radius: 20px;
-    background: rgba(52,211,153,0.1);
-    color: #34D399;
+    gap: 8px;
+    margin-bottom: 16px;
+    color: #59A8E6;
   }
 `;
 
-// ─── Contacts ─────────────────────────────────────────────────
-const ContactsList = styled.div`
+const PreviewUniversityCard = styled.div`
   display: flex;
-  flex-direction: column;
   gap: 16px;
-`;
-
-const ContactItem = styled.div`
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  padding: 12px;
-  background: ${p => p.theme.background};
-  border: 1px solid ${p => p.theme.border};
+  padding: 16px;
+  background: ${p => p.theme.surface};
   border-radius: 12px;
-  transition: all 0.3s;
   
-  &:hover {
-    border-color: #9B59E6;
-  }
-  
-  .icon {
-    width: 40px;
-    height: 40px;
-    border-radius: 10px;
-    background: rgba(155,89,230,0.1);
+  .logo {
+    width: 60px;
+    height: 60px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #9B59E6, #7B3FCA);
     display: flex;
     align-items: center;
     justify-content: center;
-    color: #9B59E6;
+    font-size: 24px;
+    font-weight: 700;
+    color: white;
   }
   
   .info {
     flex: 1;
     
-    h4 {
-      font-size: 14px;
+    h5 {
+      font-size: 16px;
       font-weight: 600;
-      margin-bottom: 2px;
-      color: ${p => p.theme.text.primary};
+      margin-bottom: 4px;
     }
     
-    p {
+    .location {
       font-size: 12px;
       color: ${p => p.theme.text.secondary};
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      margin-bottom: 8px;
+    }
+    
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      
+      span {
+        font-size: 10px;
+        padding: 2px 8px;
+        background: rgba(155,89,230,0.1);
+        border-radius: 20px;
+        color: #9B59E6;
+      }
     }
   }
 `;
@@ -431,6 +623,27 @@ function UniversiteProfil() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [showToast, setShowToast] = useState(false);
+  const [avatarPreview, setAvatarPreview] = useState(null);
+  const [stats, setStats] = useState({
+    totalEtudiants: 0,
+    evolutionEtudiants: '+12%',
+    offresPubliees: 0,
+    evolutionOffres: '+8%',
+    tauxRemplissage: 0,
+    evolutionRemplissage: '+5%',
+    satisfaction: 0,
+    evolutionSatisfaction: '+3%'
+  });
+  const [monthlyData, setMonthlyData] = useState([
+    { month: 'Jan', offres: 4, candidatures: 12 },
+    { month: 'Fév', offres: 6, candidatures: 18 },
+    { month: 'Mar', offres: 8, candidatures: 24 },
+    { month: 'Avr', offres: 12, candidatures: 35 },
+    { month: 'Mai', offres: 15, candidatures: 42 },
+    { month: 'Juin', offres: 18, candidatures: 56 }
+  ]);
+  const [chartType, setChartType] = useState('offres');
+  
   const [formData, setFormData] = useState({
     nom: '',
     email: '',
@@ -443,14 +656,6 @@ function UniversiteProfil() {
     annee_creation: ''
   });
   const [newFiliere, setNewFiliere] = useState('');
-  const [projets, setProjets] = useState([
-    { id: 1, titre: 'Forum International 2024', description: 'Le plus grand forum de recrutement tech au Maroc', status: 'En cours' },
-    { id: 2, titre: 'Programme d\'innovation étudiante', description: 'Incubation de startups étudiantes', status: 'Terminé' }
-  ]);
-  const [contacts, setContacts] = useState([
-    { id: 1, nom: 'Dr. Karim Alami', poste: 'Directeur des relations entreprises', email: 'k.alami@universite.ma', phone: '+212 5 22 33 44 55' },
-    { id: 2, nom: 'Pr. Nadia Benjelloun', poste: 'Responsable carrière et employabilité', email: 'n.benjelloun@universite.ma', phone: '+212 5 22 33 44 56' }
-  ]);
   
   const fileInputRef = useRef(null);
 
@@ -461,6 +666,7 @@ function UniversiteProfil() {
 
   useEffect(() => {
     fetchProfile();
+    fetchStatsData();
   }, []);
 
   const fetchProfile = async () => {
@@ -473,9 +679,9 @@ function UniversiteProfil() {
         phone: response.data.phone || '',
         site_web: response.data.site_web || '',
         adresse: response.data.adresse || '',
-        description: response.data.description || '',
-        filieres: response.data.filieres || [],
-        nbr_etudiants: response.data.nbr_etudiants || '',
+        description: response.data.description_etablissement || '',
+        filieres: response.data.filieres_proposees ? response.data.filieres_proposees.split(',') : [],
+        nbr_etudiants: response.data.nombre_etudiants || '',
         annee_creation: response.data.annee_creation || ''
       });
     } catch (error) {
@@ -485,14 +691,43 @@ function UniversiteProfil() {
     }
   };
 
+  const fetchStatsData = async () => {
+    try {
+      const response = await API.get('/universite/stats/');
+      setStats({
+        totalEtudiants: response.data.nombre_etudiants || 5420,
+        evolutionEtudiants: '+12%',
+        offresPubliees: response.data.offres || 24,
+        evolutionOffres: '+8%',
+        tauxRemplissage: response.data.taux_remplissage || 78,
+        evolutionRemplissage: '+5%',
+        satisfaction: response.data.satisfaction || 4.8,
+        evolutionSatisfaction: '+3%'
+      });
+    } catch (error) {
+      console.error('Erreur chargement stats:', error);
+    }
+  };
+
   const handleSave = async () => {
     setSaving(true);
     try {
-      await API.put('/users/update-profile/', formData);
+      await API.put('/users/update-profile/', {
+        nom_etablissement: formData.nom,
+        email: formData.email,
+        phone: formData.phone,
+        site_web: formData.site_web,
+        adresse: formData.adresse,
+        description_etablissement: formData.description,
+        filieres_proposees: formData.filieres.join(','),
+        nombre_etudiants: formData.nbr_etudiants,
+        annee_creation: formData.annee_creation
+      });
       setShowToast(true);
       setTimeout(() => setShowToast(false), 3000);
     } catch (error) {
       console.error('Erreur sauvegarde:', error);
+      alert('Erreur lors de la sauvegarde');
     } finally {
       setSaving(false);
     }
@@ -518,6 +753,29 @@ function UniversiteProfil() {
   const handleAvatarClick = () => {
     fileInputRef.current?.click();
   };
+
+  const handleAvatarUpload = async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    
+    const previewUrl = URL.createObjectURL(file);
+    setAvatarPreview(previewUrl);
+    
+    const formDataUpload = new FormData();
+    formDataUpload.append('avatar', file);
+    
+    try {
+      await API.put('/users/profile/avatar/', formDataUpload, {
+        headers: { 'Content-Type': 'multipart/form-data' }
+      });
+      setShowToast(true);
+      setTimeout(() => setShowToast(false), 3000);
+    } catch (error) {
+      console.error('Erreur upload avatar:', error);
+    }
+  };
+
+  const maxHeight = Math.max(...monthlyData.map(d => chartType === 'offres' ? d.offres : d.candidatures));
 
   if (loading) {
     return (
@@ -560,20 +818,29 @@ function UniversiteProfil() {
         {/* Profile Header */}
         <ProfileHeader>
           <AvatarSection onClick={handleAvatarClick}>
-            <Avatar>{formData.nom?.charAt(0) || 'U'}</Avatar>
-            <CameraOverlay>
-              <Camera size={16} color="white" />
-            </CameraOverlay>
-            <input type="file" ref={fileInputRef} style={{ display: 'none' }} accept="image/*" />
+            <Avatar>
+              {avatarPreview ? (
+                <img src={avatarPreview} alt="Avatar" />
+              ) : (
+                formData.nom?.charAt(0) || 'U'
+              )}
+            </Avatar>
+            <AvatarOverlay className="overlay">
+              <Camera size={24} color="white" />
+            </AvatarOverlay>
+            <input type="file" ref={fileInputRef} style={{ display: 'none' }} accept="image/*" onChange={handleAvatarUpload} />
           </AvatarSection>
           <ProfileInfo>
             <h2>{formData.nom || 'Nom de l\'université'}</h2>
             <div className="badge">
-              <GraduationCap size={12} /> Établissement d'enseignement supérieur
+              <GraduationCap size={12} /> Établissement d'enseignement supérieur certifié
+            </div>
+            <div className="location">
+              <MapPin size={14} /> {formData.adresse || 'Adresse non renseignée'}
             </div>
             <div className="stats">
               <div className="stat">
-                <div className="value">{formData.nbr_etudiants || '5 000'}</div>
+                <div className="value">{formData.nbr_etudiants || '0'}</div>
                 <div className="label">Étudiants</div>
               </div>
               <div className="stat">
@@ -581,12 +848,107 @@ function UniversiteProfil() {
                 <div className="label">Filières</div>
               </div>
               <div className="stat">
-                <div className="value">{formData.annee_creation || '2005'}</div>
+                <div className="value">{formData.annee_creation || '-'}</div>
                 <div className="label">Année création</div>
               </div>
             </div>
           </ProfileInfo>
         </ProfileHeader>
+
+        {/* Stats Cards */}
+        <StatsCardsGrid>
+          <StatsCard>
+            <div className="icon"><Users size={24} /></div>
+            <div className="info">
+              <div className="value">{stats.totalEtudiants}</div>
+              <div className="label">Total étudiants</div>
+              <div className="trend"><TrendingUp size={12} /> {stats.evolutionEtudiants}</div>
+            </div>
+          </StatsCard>
+          <StatsCard>
+            <div className="icon"><Briefcase size={24} /></div>
+            <div className="info">
+              <div className="value">{stats.offresPubliees}</div>
+              <div className="label">Offres publiées</div>
+              <div className="trend"><TrendingUp size={12} /> {stats.evolutionOffres}</div>
+            </div>
+          </StatsCard>
+          <StatsCard>
+            <div className="icon"><Target size={24} /></div>
+            <div className="info">
+              <div className="value">{stats.tauxRemplissage}%</div>
+              <div className="label">Taux de remplissage</div>
+              <div className="trend"><TrendingUp size={12} /> {stats.evolutionRemplissage}</div>
+            </div>
+          </StatsCard>
+          <StatsCard>
+            <div className="icon"><Star size={24} /></div>
+            <div className="info">
+              <div className="value">{stats.satisfaction}/5</div>
+              <div className="label">Satisfaction</div>
+              <div className="trend"><TrendingUp size={12} /> {stats.evolutionSatisfaction}</div>
+            </div>
+          </StatsCard>
+        </StatsCardsGrid>
+
+        {/* Charts */}
+        <ChartsGrid>
+          <ChartCard>
+            <ChartHeader>
+              <h3><BarChart3 size={16} /> Évolution des activités</h3>
+              <select value={chartType} onChange={(e) => setChartType(e.target.value)}>
+                <option value="offres">Offres publiées</option>
+                <option value="candidatures">Candidatures reçues</option>
+              </select>
+            </ChartHeader>
+            <ChartContainer>
+              <BarChart>
+                {monthlyData.map((data, idx) => {
+                  const value = chartType === 'offres' ? data.offres : data.candidatures;
+                  const height = (value / maxHeight) * 100;
+                  return (
+                    <div key={idx} style={{ flex: 1, textAlign: 'center' }}>
+                      <Bar $height={height}>
+                        <div className="tooltip">{value}</div>
+                      </Bar>
+                      <BarLabel>{data.month}</BarLabel>
+                    </div>
+                  );
+                })}
+              </BarChart>
+            </ChartContainer>
+          </ChartCard>
+
+          <ChartCard>
+            <ChartHeader>
+              <h3><Activity size={16} /> Activité récente</h3>
+              <button style={{ background: 'none', border: 'none', color: '#9B59E6', cursor: 'pointer' }}>Voir tout</button>
+            </ChartHeader>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                <div style={{ width: 8, height: 8, borderRadius: '50%', background: '#9B59E6' }} />
+                <div style={{ flex: 1 }}>
+                  <p style={{ fontSize: 13 }}>Nouvelle candidature pour "Stage Développeur"</p>
+                  <span style={{ fontSize: 11, color: '#A1A1AA' }}>Il y a 2 heures</span>
+                </div>
+              </div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                <div style={{ width: 8, height: 8, borderRadius: '50%', background: '#59A8E6' }} />
+                <div style={{ flex: 1 }}>
+                  <p style={{ fontSize: 13 }}>5 étudiants inscrits au "Forum des Métiers"</p>
+                  <span style={{ fontSize: 11, color: '#A1A1AA' }}>Il y a 5 heures</span>
+                </div>
+              </div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                <div style={{ width: 8, height: 8, borderRadius: '50%', background: '#FBB724' }} />
+                <div style={{ flex: 1 }}>
+                  <p style={{ fontSize: 13 }}>Nouvelle offre publiée "Assistant Administratif"</p>
+                  <span style={{ fontSize: 11, color: '#A1A1AA' }}>Hier</span>
+                </div>
+              </div>
+            </div>
+          </ChartCard>
+        </ChartsGrid>
 
         {/* Informations Générales */}
         <Section>
@@ -601,6 +963,14 @@ function UniversiteProfil() {
                 value={formData.nom}
                 onChange={(e) => setFormData({...formData, nom: e.target.value})}
                 placeholder="Nom de l'université"
+              />
+            </div>
+            <div>
+              <InputLabel>Année de création</InputLabel>
+              <Input 
+                value={formData.annee_creation}
+                onChange={(e) => setFormData({...formData, annee_creation: e.target.value})}
+                placeholder="Ex: 1992"
               />
             </div>
             <div>
@@ -629,14 +999,6 @@ function UniversiteProfil() {
               />
             </div>
             <div>
-              <InputLabel>Adresse</InputLabel>
-              <Input 
-                value={formData.adresse}
-                onChange={(e) => setFormData({...formData, adresse: e.target.value})}
-                placeholder="Adresse complète"
-              />
-            </div>
-            <div>
               <InputLabel>Nombre d'étudiants</InputLabel>
               <Input 
                 value={formData.nbr_etudiants}
@@ -644,20 +1006,17 @@ function UniversiteProfil() {
                 placeholder="Ex: 5000"
               />
             </div>
+            <div>
+              <InputLabel>Adresse</InputLabel>
+              <Input 
+                value={formData.adresse}
+                onChange={(e) => setFormData({...formData, adresse: e.target.value})}
+                placeholder="Adresse complète"
+              />
+            </div>
             <FullWidth>
               <InputLabel>Description</InputLabel>
-              <textarea 
-                style={{
-                  width: '100%',
-                  padding: '12px 16px',
-                  background: '#0A0A0F',
-                  border: '1px solid #2A2A3E',
-                  borderRadius: '12px',
-                  color: '#fff',
-                  fontSize: '14px',
-                  resize: 'vertical',
-                  minHeight: '100px'
-                }}
+              <StyledTextArea 
                 value={formData.description}
                 onChange={(e) => setFormData({...formData, description: e.target.value})}
                 placeholder="Description de l'établissement..."
@@ -704,59 +1063,35 @@ function UniversiteProfil() {
           </div>
         </Section>
 
-        {/* Projets */}
+        {/* Aperçu public */}
         <Section>
           <SectionTitle>
-            <Target className="icon" size={20} />
-            Projets et initiatives
+            <EyeIcon className="icon" size={20} />
+            Aperçu public
           </SectionTitle>
-          <ProjectsGrid>
-            {projets.map((projet) => (
-              <ProjectCard key={projet.id}>
-                <h4>{projet.titre}</h4>
-                <p>{projet.description}</p>
-                <span className="status">{projet.status}</span>
-              </ProjectCard>
-            ))}
-            <ProjectCard style={{ border: '1px dashed #2A2A3E', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>
-              <Plus size={24} color="#9B59E6" />
-              <span style={{ marginLeft: 8, color: '#9B59E6' }}>Ajouter un projet</span>
-            </ProjectCard>
-          </ProjectsGrid>
-        </Section>
-
-        {/* Contacts */}
-        <Section>
-          <SectionTitle>
-            <Users className="icon" size={20} />
-            Contacts clés
-          </SectionTitle>
-          <ContactsList>
-            {contacts.map((contact) => (
-              <ContactItem key={contact.id}>
-                <div className="icon">
-                  <User size={20} />
+          <PreviewCard>
+            <h4><EyeIcon size={14} /> Ce que les étudiants verront</h4>
+            <PreviewUniversityCard>
+              <div className="logo">
+                {formData.nom?.charAt(0) || 'U'}
+              </div>
+              <div className="info">
+                <h5>{formData.nom || 'Nom de l\'université'}</h5>
+                <div className="location">
+                  <MapPin size={12} /> {formData.adresse || 'Adresse non renseignée'}
                 </div>
-                <div className="info">
-                  <h4>{contact.nom}</h4>
-                  <p>{contact.poste}</p>
-                  <div style={{ display: 'flex', gap: '16px', marginTop: '4px' }}>
-                    <span style={{ fontSize: '11px', display: 'flex', alignItems: 'center', gap: '4px' }}>
-                      <Mail size={10} /> {contact.email}
-                    </span>
-                    <span style={{ fontSize: '11px', display: 'flex', alignItems: 'center', gap: '4px' }}>
-                      <Phone size={10} /> {contact.phone}
-                    </span>
-                  </div>
+                <div className="tags">
+                  {formData.filieres?.slice(0, 3).map((filiere, idx) => (
+                    <span key={idx}>{filiere}</span>
+                  ))}
+                  {formData.filieres?.length > 3 && <span>+{formData.filieres.length - 3}</span>}
                 </div>
-                <Trash2 size={16} style={{ cursor: 'pointer', color: '#A1A1AA' }} />
-              </ContactItem>
-            ))}
-            <ContactItem style={{ border: '1px dashed #2A2A3E', cursor: 'pointer', justifyContent: 'center' }}>
-              <Plus size={16} color="#9B59E6" />
-              <span style={{ color: '#9B59E6' }}>Ajouter un contact</span>
-            </ContactItem>
-          </ContactsList>
+              </div>
+            </PreviewUniversityCard>
+            <p style={{ fontSize: 12, color: '#A1A1AA', marginTop: 12, textAlign: 'center' }}>
+              Ces informations apparaîtront dans la section "Universités" pour les étudiants
+            </p>
+          </PreviewCard>
         </Section>
 
         {/* Action Buttons */}

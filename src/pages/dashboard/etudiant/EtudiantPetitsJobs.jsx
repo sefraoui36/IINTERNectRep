@@ -813,24 +813,18 @@ function EtudiantPetitsJobs() {
   }, [filters, search]);
 
   const fetchJobs = async () => {
-    try {
-      setLoading(true);
-      let url = '/offres/list/';
-      const params = new URLSearchParams();
-      if (search)        params.append('search', search);
-      if (filters.ville) params.append('ville', filters.ville);
-      if (filters.type)  params.append('type', filters.type);
-      if (filters.domain)params.append('domain', filters.domain);
-      if (params.toString()) url += `?${params.toString()}`;
-      const response = await API.get(url);
-      setJobs(response.data);
-    } catch (error) {
-      console.error('Erreur chargement offres:', error);
-    } finally {
-      setLoading(false);
-    }
-  };
-
+  try {
+    setLoading(true);
+    // Utilise le bon endpoint pour les offres étudiantes
+    const response = await API.get('/offres/list/');
+    setJobs(response.data);
+  } catch (error) {
+    console.error('Erreur chargement offres:', error);
+    setJobs([]);
+  } finally {
+    setLoading(false);
+  }
+};
   const fetchStats = async () => {
     try {
       const response = await API.get('/offres/stats/');

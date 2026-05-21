@@ -1,22 +1,61 @@
+// src/components/UI/Button.jsx
 import styled from 'styled-components';
 
-const BaseButton = styled.button`
+const StyledButton = styled.button`
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  border: none;
+  padding: ${props => props.size === 'small' ? '6px 12px' : '10px 20px'};
   border-radius: 12px;
   font-family: 'Inter', sans-serif;
+  font-size: ${props => props.size === 'small' ? '12px' : '14px'};
   font-weight: 600;
-  font-size: 14px;
   cursor: pointer;
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  padding: ${props => props.size === 'large' ? '14px 32px' : '10px 24px'};
+  transition: all 0.2s ease;
+  border: none;
   
-  &:active {
-    transform: scale(0.95);
-  }
+  ${props => {
+    switch(props.variant) {
+      case 'primary':
+        return `
+          background: linear-gradient(135deg, #FFC107, #F9D423);
+          color: #0A0A0F;
+          &:hover:not(:disabled) {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(255, 193, 7, 0.3);
+          }
+        `;
+      case 'outline':
+        return `
+          background: transparent;
+          border: 1px solid ${props.theme?.border || '#2a292f'};
+          color: ${props.theme?.text?.primary || '#e4e1e9'};
+          &:hover:not(:disabled) {
+            border-color: #9B59E6;
+            background: rgba(155, 89, 230, 0.1);
+          }
+        `;
+      case 'text':
+        return `
+          background: transparent;
+          color: #9B59E6;
+          padding: 8px 12px;
+          &:hover:not(:disabled) {
+            background: rgba(155, 89, 230, 0.1);
+          }
+        `;
+      default:
+        return `
+          background: ${props.theme?.surface || '#1f1f25'};
+          border: 1px solid ${props.theme?.border || '#2a292f'};
+          color: ${props.theme?.text?.primary || '#e4e1e9'};
+          &:hover:not(:disabled) {
+            background: ${props.theme?.surfaceHover || '#252542'};
+          }
+        `;
+    }
+  }}
   
   &:disabled {
     opacity: 0.5;
@@ -24,43 +63,19 @@ const BaseButton = styled.button`
   }
 `;
 
-const PrimaryButton = styled(BaseButton)`
-  background: linear-gradient(135deg, #FFC107, #F9D423);
-  color: #1A1A1A;
-  
-  &:hover:not(:disabled) {
-    box-shadow: 0 0 20px rgba(255, 193, 7, 0.4);
-    transform: translateY(-1px);
-  }
-`;
-
-const SecondaryButton = styled(BaseButton)`
-  background: ${props => props.theme.purple.primary};
-  color: white;
-  
-  &:hover:not(:disabled) {
-    background: #7B3FCA;
-  }
-`;
-
-const OutlineButton = styled(BaseButton)`
-  background: transparent;
-  border: 1px solid ${props => props.theme.border};
-  color: ${props => props.theme.text.primary};
-  
-  &:hover:not(:disabled) {
-    background: ${props => props.theme.surfaceHover};
-    border-color: ${props => props.theme.yellow.primary};
-    color: ${props => props.theme.yellow.primary};
-  }
-`;
-
-export const Button = ({ variant = 'primary', children, ...props }) => {
-  const variants = {
-    primary: PrimaryButton,
-    secondary: SecondaryButton,
-    outline: OutlineButton,
-  };
-  const Component = variants[variant];
-  return <Component {...props}>{children}</Component>;
+export const Button = ({ children, variant = 'default', size = 'medium', onClick, disabled, type = 'button', ...props }) => {
+  return (
+    <StyledButton 
+      variant={variant} 
+      size={size}
+      onClick={onClick} 
+      disabled={disabled} 
+      type={type}
+      {...props}
+    >
+      {children}
+    </StyledButton>
+  );
 };
+
+export default Button;

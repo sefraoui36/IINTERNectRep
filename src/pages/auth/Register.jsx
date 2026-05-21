@@ -4,10 +4,11 @@ import styled, { keyframes } from 'styled-components';
 import { 
   User, Mail, Lock, GraduationCap, Award, Briefcase, BookOpen, Clock, 
   Building2, ChevronRight, Check, Eye, EyeOff, AlertCircle, 
-  Sparkles, Users, Star, Hand, ArrowRight, Zap, Target, Globe,
-  Landmark
+  Sparkles, Users, Star, Hand, ArrowRight, ArrowLeft, Zap, Target, Globe,
+  Landmark, School, Building, Heart, Search, TrendingUp
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
+import { useTheme } from '../../context/ThemeContext';
 
 // ─── Animations ───────────────────────────────────────────────
 const fadeIn = keyframes`
@@ -25,11 +26,43 @@ const pulse = keyframes`
   50%       { opacity: 1; transform: scale(1.05); }
 `;
 
+const shimmer = keyframes`
+  0% { background-position: -200% center; }
+  100% { background-position: 200% center; }
+`;
+
+const glowPulse = keyframes`
+  0%, 100% { box-shadow: 0 0 0 0 rgba(155, 89, 230, 0.4); }
+  50% { box-shadow: 0 0 0 12px rgba(155, 89, 230, 0); }
+`;
+
 // ─── Layout ───────────────────────────────────────────────────
 const Page = styled.div`
   min-height: 100vh;
   display: flex;
-  background: #0A0A0F;
+  background: ${p => p.theme?.background || '#0A0A0F'};
+  position: relative;
+  overflow: hidden;
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: -100px; left: -100px;
+    width: 400px; height: 400px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(251,183,36,0.07) 0%, transparent 65%);
+    pointer-events: none;
+  }
+
+  &::after {
+    content: '';
+    position: absolute;
+    bottom: -80px; right: -80px;
+    width: 300px; height: 300px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(155,89,230,0.07) 0%, transparent 65%);
+    pointer-events: none;
+  }
 `;
 
 // ─── LEFT PANEL ───────────────────────────────────────────────
@@ -120,6 +153,12 @@ const BrandCard = styled.div`
   border-radius: 20px;
   padding: 28px;
   animation: ${pulse} 5s ease-in-out infinite;
+  transition: all 0.3s;
+
+  &:hover {
+    border-color: rgba(155,89,230,0.2);
+    transform: translateY(-2px);
+  }
 `;
 
 const BrandCardLogo = styled.div`
@@ -159,12 +198,19 @@ const FeatureItem = styled.div`
   gap: 10px;
   font-size: 13px;
   color: rgba(255,255,255,0.5);
+  transition: all 0.2s;
+
+  &:hover {
+    color: rgba(255,255,255,0.7);
+    transform: translateX(3px);
+  }
 
   .dot {
     width: 6px; height: 6px;
     border-radius: 50%;
     background: #FBB724;
     flex-shrink: 0;
+    animation: ${pulse} 2s infinite;
   }
 `;
 
@@ -172,7 +218,7 @@ const FeatureItem = styled.div`
 const RightPanel = styled.div`
   width: 520px;
   flex-shrink: 0;
-  background: #111118;
+  background: ${p => p.theme?.surface || '#111118'};
   border-left: 1px solid rgba(255,255,255,0.06);
   display: flex;
   flex-direction: column;
@@ -230,7 +276,7 @@ const StepDot = styled.div`
 const FormTitle = styled.h2`
   font-size: 20px;
   font-weight: 700;
-  color: #fff;
+  color: ${p => p.theme?.text?.primary || '#fff'};
   margin-bottom: 4px;
   letter-spacing: -0.3px;
 `;
@@ -239,6 +285,55 @@ const FormSubtitle = styled.p`
   font-size: 13px;
   color: rgba(255,255,255,0.4);
   margin-bottom: 22px;
+`;
+
+// ─── Category Selection ───────────────────────────────────────
+const CategoryGrid = styled.div`
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 24px;
+`;
+
+const CategoryCard = styled.div`
+  background: ${p => p.$selected ? 'rgba(155,89,230,0.15)' : 'rgba(255,255,255,0.03)'};
+  border: 1.5px solid ${p => p.$selected ? '#9B59E6' : 'rgba(255,255,255,0.08)'};
+  border-radius: 16px;
+  padding: 20px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.3s;
+  animation: ${glowPulse} ${p => p.$selected ? '2s infinite' : '0s'};
+
+  &:hover {
+    border-color: #9B59E6;
+    background: rgba(155,89,230,0.08);
+    transform: translateY(-3px);
+  }
+
+  .icon {
+    width: 48px;
+    height: 48px;
+    margin: 0 auto 12px;
+    background: ${p => p.$selected ? 'rgba(155,89,230,0.2)' : 'rgba(255,255,255,0.05)'};
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: ${p => p.$selected ? '#9B59E6' : 'rgba(255,255,255,0.5)'};
+  }
+
+  h4 {
+    font-size: 16px;
+    font-weight: 600;
+    margin-bottom: 6px;
+    color: ${p => p.$selected ? '#9B59E6' : '#fff'};
+  }
+
+  p {
+    font-size: 12px;
+    color: rgba(255,255,255,0.4);
+  }
 `;
 
 // ─── Fields ───────────────────────────────────────────────────
@@ -289,7 +384,7 @@ const StyledInput = styled.input`
   background: rgba(255,255,255,0.04);
   border: 1px solid ${p => p.$error ? 'rgba(239,68,68,0.4)' : 'rgba(255,255,255,0.08)'};
   border-radius: 10px;
-  color: #fff;
+  color: ${p => p.theme?.text?.primary || '#fff'};
   font-size: 13px;
   outline: none;
   transition: all 0.2s;
@@ -407,6 +502,7 @@ const ErrorBox = styled.div`
   color: #f87171;
   font-size: 13px;
   margin-bottom: 14px;
+  animation: ${shimmer} 2s infinite;
 `;
 
 const SubmitBtn = styled.button`
@@ -440,13 +536,16 @@ const Footer = styled.div`
 `;
 
 // ─── Data ─────────────────────────────────────────────────────
-const roleOptions = [
-  { value: 'etudiant',     label: 'Étudiant',    icon: GraduationCap, accent: '#9B59E6' },
-  { value: 'bachelier',    label: 'Bachelier',   icon: Award,         accent: '#FBB724' },
-  { value: 'stagiaire',    label: 'Stagiaire',   icon: Briefcase,     accent: '#9B59E6' },
-  { value: 'diplome',      label: 'Diplômé',     icon: BookOpen,      accent: '#FBB724' },
-  { value: 'universite',   label: 'Université',  icon: Landmark, accent: '#FBB724' },  // ← MODIFIÉ
-  { value: 'entreprise',   label: 'Entreprise',  icon: Building2,     accent: '#FBB724' },
+const candidatOptions = [
+  { value: 'etudiant', label: 'Étudiant', icon: GraduationCap, accent: '#9B59E6', desc: 'À la recherche de petits jobs' },
+  { value: 'stagiaire', label: 'Stagiaire', icon: Briefcase, accent: '#9B59E6', desc: 'Recherche un stage' },
+  { value: 'diplome', label: 'Diplômé', icon: BookOpen, accent: '#FBB724', desc: 'Recherche un emploi' },
+];
+
+const recruteurOptions = [
+  { value: 'universite', label: 'Université', icon: Landmark, accent: '#FBB724', desc: 'Établissement d\'enseignement supérieur' },
+  { value: 'entreprise', label: 'Entreprise', icon: Building2, accent: '#FBB724', desc: 'Société privée ou publique' },
+  { value: 'association', label: 'Association', icon: Heart, accent: '#FBB724', desc: 'Organisation à but non lucratif' },
 ];
 
 function BrandMark({ size = 28, color = '#FBB724' }) {
@@ -464,6 +563,8 @@ function BrandMark({ size = 28, color = '#FBB724' }) {
 }
 
 function Register() {
+  const { theme } = useTheme();
+  const [category, setCategory] = useState(null); // 'candidat' ou 'recruteur'
   const [formData, setFormData] = useState({ 
     nom: '', prenom: '', email: '', password: '', confirmPassword: '', role: '' 
   });
@@ -485,50 +586,86 @@ function Register() {
     if (errors.role) setErrors({ ...errors, role: '' });
   };
 
+  const selectCategory = (cat) => {
+    setCategory(cat);
+    setFormData({ ...formData, role: '' }); // Reset role when changing category
+  };
+
   const validate = () => {
     const e = {};
-    if (!formData.nom) e.nom = 'Requis';
-    if (!formData.prenom) e.prenom = 'Requis';
-    if (!formData.email) e.email = 'Requis';
-    if (!formData.password) e.password = 'Requis';
+    
+    // Champs communs
+    if (!formData.nom) e.nom = category === 'candidat' ? 'Nom requis' : 'Nom établissement requis';
+    
+    // Prénom uniquement pour les candidats
+    if (category === 'candidat' && !formData.prenom) e.prenom = 'Prénom requis';
+    
+    if (!formData.email) e.email = 'Email requis';
+    if (!formData.password) e.password = 'Mot de passe requis';
     if (formData.password !== formData.confirmPassword) e.confirmPassword = 'Ne correspondent pas';
     if (!formData.role) e.role = 'Veuillez sélectionner votre profil';
     if (!acceptTerms) e.terms = "Acceptez les conditions d'utilisation";
+    
     return e;
   };
 
   const handleSubmit = async (e) => {
-  e.preventDefault();
-  const newErrors = validate();
-  if (Object.keys(newErrors).length > 0) { setErrors(newErrors); return; }
-  setLoading(true);
-  try {
-    const result = await register({
-      username: formData.email,
-      email: formData.email,
-      password: formData.password,
-      first_name: formData.prenom,
-      last_name: formData.nom,
-      user_type: formData.role,
-    });
-    
-    // Redirection selon le type d'utilisateur
-    if (formData.role === 'etudiant') {
-      navigate('/register/profil', { state: { userData: formData, apiData: result } });
-    } else if (formData.role === 'universite') {
-      navigate('/dashboard/universite');  // ← REDIRECTION VERS DASHBOARD UNIVERSITÉ
-    } else {
-      navigate('/dashboard');
+    e.preventDefault();
+    const newErrors = validate();
+    if (Object.keys(newErrors).length > 0) { setErrors(newErrors); return; }
+    setLoading(true);
+    try {
+      // Préparer les données selon la catégorie
+      const userData = {
+        username: formData.email,
+        email: formData.email,
+        password: formData.password,
+        user_type: formData.role,
+      };
+      
+      // Ajouter nom et prénom uniquement pour les candidats
+      if (category === 'candidat') {
+        userData.first_name = formData.prenom;
+        userData.last_name = formData.nom;
+      } else {
+        // Pour les recruteurs, stocker le nom dans last_name et nom_etablissement
+        userData.last_name = formData.nom;
+        userData.first_name = formData.nom; // Pour éviter les champs vides
+      }
+      
+      const result = await register(userData);
+      
+      // Récupérer le user_type depuis la réponse API
+      const userType = result.user?.user_type || formData.role;
+      
+      // Redirection selon le type d'utilisateur
+      navigate('/register/profil', { 
+        state: { 
+          userData: formData, 
+          apiData: result, 
+          userType: userType,
+          category: category 
+        } 
+      });
+    } catch (err) {
+      setErrors({ submit: err.response?.data?.error || "Erreur lors de l'inscription" });
+    } finally {
+      setLoading(false);
     }
-  } catch (err) {
-    setErrors({ submit: err.response?.data?.error || "Erreur lors de l'inscription" });
-  } finally {
-    setLoading(false);
-  }
-};
+  };
 
-  const filledFields = [formData.nom, formData.prenom, formData.email, formData.password].filter(Boolean).length;
-  const step = filledFields < 4 ? 0 : 1;
+  const filledFields = (() => {
+    if (category === 'candidat') {
+      return [formData.nom, formData.prenom, formData.email, formData.password].filter(Boolean).length;
+    } else {
+      return [formData.nom, formData.email, formData.password].filter(Boolean).length;
+    }
+  })();
+  
+  const step = filledFields < (category === 'candidat' ? 4 : 3) ? 0 : 1;
+
+  // Options dynamiques selon la catégorie
+  const roleOptions = category === 'candidat' ? candidatOptions : recruteurOptions;
 
   return (
     <Page>
@@ -582,87 +719,153 @@ function Register() {
           <FormTitle>Créer un compte</FormTitle>
           <FormSubtitle>Quelques secondes pour rejoindre INTERNect <Sparkles size={14} style={{ display: 'inline' }} /></FormSubtitle>
 
-          <form onSubmit={handleSubmit}>
-            <Row>
-              <FieldGroup>
-                <FieldLabel>Nom</FieldLabel>
-                <InputWrap>
-                  <User size={14} className="icon-left" />
-                  <StyledInput name="nom" placeholder="Dupont" value={formData.nom} onChange={handleChange} $error={!!errors.nom} />
-                </InputWrap>
-                {errors.nom && <ErrMsg>{errors.nom}</ErrMsg>}
-              </FieldGroup>
-              <FieldGroup>
-                <FieldLabel>Prénom</FieldLabel>
-                <InputWrap>
-                  <User size={14} className="icon-left" />
-                  <StyledInput name="prenom" placeholder="Jean" value={formData.prenom} onChange={handleChange} $error={!!errors.prenom} />
-                </InputWrap>
-                {errors.prenom && <ErrMsg>{errors.prenom}</ErrMsg>}
-              </FieldGroup>
-            </Row>
+          {/* Category Selection */}
+          {!category ? (
+            <CategoryGrid>
+              <CategoryCard 
+                $selected={category === 'candidat'} 
+                onClick={() => selectCategory('candidat')}
+              >
+                <div className="icon">
+                  <Users size={24} />
+                </div>
+                <h4>Candidat</h4>
+                <p>Je cherche un stage, un emploi ou un petit job</p>
+              </CategoryCard>
+              <CategoryCard 
+                $selected={category === 'recruteur'} 
+                onClick={() => selectCategory('recruteur')}
+              >
+                <div className="icon">
+                  <Building2 size={24} />
+                </div>
+                <h4>Recruteur</h4>
+                <p>Je publie des offres ou événements</p>
+              </CategoryCard>
+            </CategoryGrid>
+          ) : (
+            <>
+              <div style={{ marginBottom: 20 }}>
+                <button 
+                  onClick={() => setCategory(null)}
+                  style={{
+                    background: 'none',
+                    border: 'none',
+                    color: '#FBB724',
+                    cursor: 'pointer',
+                    fontSize: 13,
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 4,
+                    marginBottom: 16
+                  }}
+                >
+                  <ArrowLeft size={14} /> Retour
+                </button>
+              </div>
 
-            <FieldGroup>
-              <FieldLabel>Email</FieldLabel>
-              <InputWrap>
-                <Mail size={14} className="icon-left" />
-                <StyledInput name="email" type="email" placeholder="jean.dupont@email.com" value={formData.email} onChange={handleChange} $error={!!errors.email} />
-              </InputWrap>
-              {errors.email && <ErrMsg>{errors.email}</ErrMsg>}
-            </FieldGroup>
+              <form onSubmit={handleSubmit}>
+                {/* Champs dynamiques selon la catégorie */}
+                {category === 'candidat' ? (
+                  <Row>
+                    <FieldGroup>
+                      <FieldLabel>Nom</FieldLabel>
+                      <InputWrap>
+                        <User size={14} className="icon-left" />
+                        <StyledInput name="nom" placeholder="Dupont" value={formData.nom} onChange={handleChange} $error={!!errors.nom} />
+                      </InputWrap>
+                      {errors.nom && <ErrMsg>{errors.nom}</ErrMsg>}
+                    </FieldGroup>
+                    <FieldGroup>
+                      <FieldLabel>Prénom</FieldLabel>
+                      <InputWrap>
+                        <User size={14} className="icon-left" />
+                        <StyledInput name="prenom" placeholder="Jean" value={formData.prenom} onChange={handleChange} $error={!!errors.prenom} />
+                      </InputWrap>
+                      {errors.prenom && <ErrMsg>{errors.prenom}</ErrMsg>}
+                    </FieldGroup>
+                  </Row>
+                ) : (
+                  <FieldGroup>
+                    <FieldLabel>Nom de l'établissement</FieldLabel>
+                    <InputWrap>
+                      <Building2 size={14} className="icon-left" />
+                      <StyledInput 
+                        name="nom" 
+                        placeholder="Université Hassan II, TechCorp, Association XYZ" 
+                        value={formData.nom} 
+                        onChange={handleChange} 
+                        $error={!!errors.nom} 
+                      />
+                    </InputWrap>
+                    {errors.nom && <ErrMsg>{errors.nom}</ErrMsg>}
+                  </FieldGroup>
+                )}
 
-            <Row>
-              <FieldGroup>
-                <FieldLabel>Mot de passe</FieldLabel>
-                <InputWrap>
-                  <Lock size={14} className="icon-left" />
-                  <StyledInput name="password" type={showPwd ? 'text' : 'password'} placeholder="••••••••" value={formData.password} onChange={handleChange} $error={!!errors.password} style={{ paddingRight: 38 }} />
-                  <span className="icon-right" onClick={() => setShowPwd(v => !v)}>
-                    {showPwd ? <EyeOff size={13} /> : <Eye size={13} />}
-                  </span>
-                </InputWrap>
-                {errors.password && <ErrMsg>{errors.password}</ErrMsg>}
-              </FieldGroup>
-              <FieldGroup>
-                <FieldLabel>Confirmation</FieldLabel>
-                <InputWrap>
-                  <Lock size={14} className="icon-left" />
-                  <StyledInput name="confirmPassword" type={showConfirm ? 'text' : 'password'} placeholder="••••••••" value={formData.confirmPassword} onChange={handleChange} $error={!!errors.confirmPassword} style={{ paddingRight: 38 }} />
-                  <span className="icon-right" onClick={() => setShowConfirm(v => !v)}>
-                    {showConfirm ? <EyeOff size={13} /> : <Eye size={13} />}
-                  </span>
-                </InputWrap>
-                {errors.confirmPassword && <ErrMsg>{errors.confirmPassword}</ErrMsg>}
-              </FieldGroup>
-            </Row>
+                <FieldGroup>
+                  <FieldLabel>Email</FieldLabel>
+                  <InputWrap>
+                    <Mail size={14} className="icon-left" />
+                    <StyledInput name="email" type="email" placeholder="jean.dupont@email.com" value={formData.email} onChange={handleChange} $error={!!errors.email} />
+                  </InputWrap>
+                  {errors.email && <ErrMsg>{errors.email}</ErrMsg>}
+                </FieldGroup>
 
-            <FieldGroup>
-              <SectionLabel>Votre profil</SectionLabel>
-              <RoleGrid>
-                {roleOptions.map(({ value, label, icon: Icon, accent }) => (
-                  <RoleCard key={value} $selected={formData.role === value} $accent={accent} onClick={() => selectRole(value)}>
-                    {formData.role === value && (
-                      <CheckBadge $accent={accent}><Check size={9} color="#000" strokeWidth={3} /></CheckBadge>
-                    )}
-                    <div className="icon-wrap"><Icon size={16} /></div>
-                    <span>{label}</span>
-                  </RoleCard>
-                ))}
-              </RoleGrid>
-              {errors.role && <ErrMsg style={{ marginTop: 4 }}>{errors.role}</ErrMsg>}
-            </FieldGroup>
+                <Row>
+                  <FieldGroup>
+                    <FieldLabel>Mot de passe</FieldLabel>
+                    <InputWrap>
+                      <Lock size={14} className="icon-left" />
+                      <StyledInput name="password" type={showPwd ? 'text' : 'password'} placeholder="••••••••" value={formData.password} onChange={handleChange} $error={!!errors.password} style={{ paddingRight: 38 }} />
+                      <span className="icon-right" onClick={() => setShowPwd(v => !v)}>
+                        {showPwd ? <EyeOff size={13} /> : <Eye size={13} />}
+                      </span>
+                    </InputWrap>
+                    {errors.password && <ErrMsg>{errors.password}</ErrMsg>}
+                  </FieldGroup>
+                  <FieldGroup>
+                    <FieldLabel>Confirmation</FieldLabel>
+                    <InputWrap>
+                      <Lock size={14} className="icon-left" />
+                      <StyledInput name="confirmPassword" type={showConfirm ? 'text' : 'password'} placeholder="••••••••" value={formData.confirmPassword} onChange={handleChange} $error={!!errors.confirmPassword} style={{ paddingRight: 38 }} />
+                      <span className="icon-right" onClick={() => setShowConfirm(v => !v)}>
+                        {showConfirm ? <EyeOff size={13} /> : <Eye size={13} />}
+                      </span>
+                    </InputWrap>
+                    {errors.confirmPassword && <ErrMsg>{errors.confirmPassword}</ErrMsg>}
+                  </FieldGroup>
+                </Row>
 
-            <TermsRow>
-              <input type="checkbox" checked={acceptTerms} onChange={e => setAcceptTerms(e.target.checked)} />
-              J'accepte les <a href="#">conditions d'utilisation</a> de INTERNect
-            </TermsRow>
-            {errors.terms && <ErrMsg style={{ marginTop: -10, marginBottom: 10 }}>{errors.terms}</ErrMsg>}
-            {errors.submit && <ErrorBox><AlertCircle size={14} />{errors.submit}</ErrorBox>}
+                <FieldGroup>
+                  <SectionLabel>Votre profil</SectionLabel>
+                  <RoleGrid>
+                    {roleOptions.map(({ value, label, icon: Icon, accent, desc }) => (
+                      <RoleCard key={value} $selected={formData.role === value} $accent={accent} onClick={() => selectRole(value)}>
+                        {formData.role === value && (
+                          <CheckBadge $accent={accent}><Check size={9} color="#000" strokeWidth={3} /></CheckBadge>
+                        )}
+                        <div className="icon-wrap"><Icon size={16} /></div>
+                        <span>{label}</span>
+                        <span style={{ fontSize: 9, color: 'rgba(255,255,255,0.3)' }}>{desc}</span>
+                      </RoleCard>
+                    ))}
+                  </RoleGrid>
+                  {errors.role && <ErrMsg style={{ marginTop: 4 }}>{errors.role}</ErrMsg>}
+                </FieldGroup>
 
-            <SubmitBtn type="submit" disabled={loading}>
-              {loading ? 'Inscription…' : <>Continuer <ChevronRight size={16} /></>}
-            </SubmitBtn>
-          </form>
+                <TermsRow>
+                  <input type="checkbox" checked={acceptTerms} onChange={e => setAcceptTerms(e.target.checked)} />
+                  J'accepte les <a href="#">conditions d'utilisation</a> de INTERNect
+                </TermsRow>
+                {errors.terms && <ErrMsg style={{ marginTop: -10, marginBottom: 10 }}>{errors.terms}</ErrMsg>}
+                {errors.submit && <ErrorBox><AlertCircle size={14} />{errors.submit}</ErrorBox>}
+
+                <SubmitBtn type="submit" disabled={loading}>
+                  {loading ? 'Inscription…' : <>Continuer <ChevronRight size={16} /></>}
+                </SubmitBtn>
+              </form>
+            </>
+          )}
 
           <Footer>
             <p>Déjà membre ? <Link to="/login">Se connecter</Link></p>

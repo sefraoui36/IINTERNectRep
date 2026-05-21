@@ -197,7 +197,7 @@ export const SidebarUniversite = ({ user, navItems: customNavItems, onLogout }) 
       
       {/* User Info */}
       <UserInfo>
-        <Avatar>{user?.avatar || '🏫'}</Avatar>
+        <Avatar>{user?.avatar}</Avatar>
         <div>
           <p style={{ fontWeight: 500, color: p => p.theme.text.primary }}>{user?.name || 'Université'}</p>
           <p style={{ fontSize: 12, color: p => p.theme.text.secondary }}>{user?.role || 'Établissement'}</p>

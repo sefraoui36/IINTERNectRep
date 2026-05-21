@@ -507,45 +507,47 @@ function UniversiteOffres() {
   }, []);
 
   const fetchOffres = async () => {
-    try {
-      setLoading(true);
-      const response = await API.get('/universite/offres/');
-      setOffres(response.data);
-    } catch (error) {
-      console.error('Erreur chargement offres:', error);
-    } finally {
-      setLoading(false);
-    }
-  };
+  try {
+    setLoading(true);
+    // Change de '/universite/offres/' à '/users/universite/offres/'
+    const response = await API.get('/users/universite/offres/');
+    setOffres(response.data);
+  } catch (error) {
+    console.error('Erreur chargement offres:', error);
+  } finally {
+    setLoading(false);
+  }
+};
 
   const handleSubmit = async () => {
-    setSubmitting(true);
-    try {
-      if (editingOffre) {
-        await API.put(`/universite/offres/${editingOffre.id}/`, formData);
-      } else {
-        await API.post('/universite/offres/', formData);
-      }
-      fetchOffres();
-      handleCloseModal();
-    } catch (error) {
-      console.error('Erreur sauvegarde:', error);
-      alert('Erreur lors de la sauvegarde');
-    } finally {
-      setSubmitting(false);
+  setSubmitting(true);
+  try {
+    if (editingOffre) {
+      await API.put(`/users/universite/offres/${editingOffre.id}/`, formData);
+    } else {
+      await API.post('/users/universite/offres/', formData);
     }
-  };
+    fetchOffres();
+    handleCloseModal();
+  } catch (error) {
+    console.error('Erreur sauvegarde:', error);
+    alert('Erreur lors de la sauvegarde');
+  } finally {
+    setSubmitting(false);
+  }
+};
+
 
   const handleDelete = async (id) => {
-    if (confirm('Supprimer cette offre ?')) {
-      try {
-        await API.delete(`/universite/offres/${id}/`);
-        fetchOffres();
-      } catch (error) {
-        console.error('Erreur suppression:', error);
-      }
+  if (confirm('Supprimer cette offre ?')) {
+    try {
+      await API.delete(`/users/universite/offres/${id}/`);
+      fetchOffres();
+    } catch (error) {
+      console.error('Erreur suppression:', error);
     }
-  };
+  }
+};
 
   const handleEdit = (offre) => {
     setEditingOffre(offre);

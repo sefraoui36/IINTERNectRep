@@ -1,3 +1,4 @@
+// src/context/AuthContext.jsx
 import React, { createContext, useState, useContext, useEffect } from 'react';
 import { authService } from '../services/authService';
 
@@ -15,11 +16,27 @@ export const AuthProvider = ({ children }) => {
     }, []);
 
     const loadUser = async () => {
+        // D'abord, essaie de charger depuis localStorage
+        const savedUser = localStorage.getItem('user');
+        if (savedUser) {
+            try {
+                const userData = JSON.parse(savedUser);
+                setUser(userData);
+                setIsAuthenticated(true);
+                console.log('👤 Utilisateur chargé depuis localStorage:', userData);
+            } catch (e) {
+                console.error('Erreur parsing user:', e);
+            }
+        }
+        
+        // Ensuite, vérifie avec le token
         if (authService.isAuthenticated()) {
             try {
                 const userData = await authService.getProfile();
                 setUser(userData);
                 setIsAuthenticated(true);
+                localStorage.setItem('user', JSON.stringify(userData));
+                console.log('👤 Utilisateur chargé depuis API:', userData);
             } catch (error) {
                 console.error('Erreur chargement utilisateur:', error);
                 authService.logout();
@@ -30,13 +47,23 @@ export const AuthProvider = ({ children }) => {
 
     const register = async (userData) => {
         const response = await authService.register(userData);
+        if (response.user) {
+            setUser(response.user);
+            setIsAuthenticated(true);
+        }
         await loadUser();
         return response;
     };
 
     const login = async (credentials) => {
         const response = await authService.login(credentials);
-        await loadUser();
+        console.log('🔐 Login response:', response);
+        
+        if (response.user) {
+            setUser(response.user);
+            setIsAuthenticated(true);
+            console.log('✅ Utilisateur connecté:', response.user);
+        }
         return response;
     };
 
